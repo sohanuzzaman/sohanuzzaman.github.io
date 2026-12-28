@@ -114,6 +114,9 @@
         if (!plainClick(e)) return;
         e.preventDefault();
         const url = new URL(link.href);
+        // Calendly puts its details beside the calendar only in a wide window. In a narrower one
+        // they would push the calendar out of view, so leave them out. Matches .booking in style.css.
+        if (!matchMedia('(min-width: 71.5rem)').matches) url.searchParams.set('hide_event_type_details', '1');
         url.searchParams.set('embed_domain', location.hostname);
         url.searchParams.set('embed_type', 'Inline');
         url.searchParams.set('primary_color', '000070');

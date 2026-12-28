@@ -29,7 +29,7 @@ p, ul, ol, table { margin: 0 0 1em; }
 h1, h2, .name { color: var(--navy); line-height: 1.25; text-wrap: balance; }
 h1 { font-size: 1.75rem; margin: 0 0 .75rem; }
 h2 { font-size: 1.3125rem; margin: 2.75rem 0 .5rem; scroll-margin-top: 1.5rem; }
-section { scroll-margin-top: -1rem; }
+section { scroll-margin-top: 1.5rem; }
 p, li { text-wrap: pretty; }
 
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .16em; }
@@ -77,6 +77,11 @@ td { font-weight: 700; }
 /* References */
 .videos small { margin-left: .375rem; color: var(--ink-soft); font-size: .9375rem; }
 
+/* About */
+.about { display: grid; grid-template-columns: 13rem 1fr; gap: 1.75rem; align-items: start; margin-top: .875rem; }
+.about img { display: block; width: 100%; height: auto; }
+.about p:last-child { margin-bottom: 0; }
+
 /* Letter */
 .date { margin-bottom: 2rem; }
 .signature { margin: 2.5rem 0 2rem; font-style: italic; font-size: 1.3125rem; }
@@ -100,7 +105,8 @@ footer a { display: inline-block; padding-block: .1875rem; margin-right: 1rem; }
 .loading p:last-child { font-size: 1rem; }
 .spinner { width: 2.5rem; height: 2.5rem; margin-bottom: 1rem; border: 3px solid rgb(0 0 112 / .2); border-top-color: var(--navy); border-radius: 50%; }
 .window-body :is(iframe, video) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.booking { width: min(62rem, calc(100vw - 3rem)); height: min(47rem, calc(100dvh - 3rem)); }
+/* Calendly needs a frame about 70rem wide for its side-by-side layout, and 45rem high to show without scrolling. */
+.booking { width: min(70.5rem, calc(100vw - 1rem)); height: min(50rem, calc(100dvh - 1rem)); }
 .player .window-body { flex: none; background: #000; color: #fff; }
 .player .loading { background: #000; }
 .player .loading a { color: inherit; }
@@ -129,6 +135,8 @@ html:has(.window[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .letterhead { padding-bottom: 1rem; margin-bottom: 1.5rem; }
   .statement { font-size: 1.3125rem; }
   .index { columns: 1; }
+  .about { grid-template-columns: 1fr; gap: 1.125rem; }
+  .about img { max-width: 13rem; }
 }
 
 @media print {
