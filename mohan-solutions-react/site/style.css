@@ -29,7 +29,7 @@ p, ul, ol, table { margin: 0 0 1em; }
 h1, h2, .name { color: var(--navy); line-height: 1.25; text-wrap: balance; }
 h1 { font-size: 1.75rem; margin: 0 0 .75rem; }
 h2 { font-size: 1.3125rem; margin: 2.75rem 0 .5rem; scroll-margin-top: 1.5rem; }
-section { scroll-margin-top: -1rem; }
+section { scroll-margin-top: 1.5rem; }
 p, li { text-wrap: pretty; }
 
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .16em; }
@@ -76,6 +76,11 @@ td { font-weight: 700; }
 
 /* References */
 .videos small { margin-left: .375rem; color: var(--ink-soft); font-size: .9375rem; }
+
+/* About */
+.about { display: grid; grid-template-columns: 13rem 1fr; gap: 1.75rem; align-items: start; margin-top: .875rem; }
+.about img { display: block; width: 100%; height: auto; }
+.about p:last-child { margin-bottom: 0; }
 
 /* Letter */
 .date { margin-bottom: 2rem; }
@@ -129,6 +134,8 @@ html:has(.window[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .letterhead { padding-bottom: 1rem; margin-bottom: 1.5rem; }
   .statement { font-size: 1.3125rem; }
   .index { columns: 1; }
+  .about { grid-template-columns: 1fr; gap: 1.125rem; }
+  .about img { max-width: 13rem; }
 }
 
 @media print {
