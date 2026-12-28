@@ -11,42 +11,64 @@
     dialog.setAttribute('aria-labelledby', id);
     dialog.innerHTML =
       `<div class="window-bar"><h2 id="${id}"></h2><button type="button">Close</button></div>` +
-      '<div class="window-body"><p>Loading. If nothing appears, ' +
-      '<a target="_blank" rel="noopener">open it in a new tab</a>.</p></div>';
+      '<div class="window-body"><div class="loading" role="status"><span class="spinner"></span>' +
+      '<p>Loading…</p><p>If nothing appears, ' +
+      '<a target="_blank" rel="noopener">open it in a new tab</a>.</p></div></div>';
     document.body.append(dialog);
 
-    // Every way of closing goes through history, so the back button closes the window too.
-    const close = () => (history.state?.window ? history.back() : dialog.close());
-    dialog.querySelector('button').addEventListener('click', close);
-    dialog.addEventListener('click', (e) => e.target === dialog && close());
-    dialog.addEventListener('cancel', (e) => {
-      e.preventDefault();
-      close();
+    // The back button closes the window, because opening it adds a history entry.
+    window.addEventListener('popstate', () => {
+      if (dialog.open && !history.state?.window) dialog.close();
     });
-    window.addEventListener('popstate', () => dialog.open && dialog.close());
+
+    // Close, Escape and a click outside close it at once, and then remove that entry.
+    // The calendar adds entries of its own, so history.back() might only undo a step inside it.
+    let pageKey;
+    dialog.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+    dialog.addEventListener('close', () => {
+      if (!history.state?.window) return;
+      if (pageKey) navigation.traverseTo(pageKey);
+      else history.back();
+    });
 
     const body = dialog.querySelector('.window-body');
+    const loading = dialog.querySelector('.loading');
     return {
       dialog,
       clear: () => body.querySelector('iframe')?.remove(),
-      open(title, href, src) {
+      // whenReady(frame, done) calls done once the frame has something to show.
+      open(title, href, src, whenReady) {
         if (dialog.open) return;
         dialog.querySelector('h2').textContent = title;
-        dialog.querySelector('p a').href = href;
+        loading.querySelector('a').href = href;
         if (!body.querySelector('iframe')) {
           const frame = document.createElement('iframe');
           frame.title = title;
           frame.allow = 'autoplay; fullscreen';
           frame.src = src;
-          const loading = dialog.querySelector('p');
           loading.hidden = false;
-          frame.addEventListener('load', () => (loading.hidden = true));
+          whenReady(frame, () => {
+            if (frame.isConnected) loading.hidden = true;
+          });
           body.append(frame);
         }
+        pageKey = window.navigation?.currentEntry?.key;
         history.pushState({ window: true }, '');
         dialog.showModal();
       },
     };
+  };
+
+  const onLoad = (frame, done) => frame.addEventListener('load', done);
+
+  // Calendly's page loads empty and draws the calendar seconds later, then sends this message.
+  // If the message never comes, show whatever is there.
+  const onCalendar = (frame, done) => {
+    window.addEventListener('message', (e) => {
+      if (e.source === frame.contentWindow && e.data?.event === 'calendly.event_type_viewed') done();
+    });
+    frame.addEventListener('load', () => setTimeout(done, 15000), { once: true });
   };
 
   const bookings = document.querySelectorAll('a[href^="https://calendly.com/"]');
@@ -67,7 +89,7 @@
         url.searchParams.set('embed_domain', location.hostname);
         url.searchParams.set('embed_type', 'Inline');
         url.searchParams.set('primary_color', '000070');
-        booking.open('Book a call', link.href, url);
+        booking.open('Book a call', link.href, url, onCalendar);
       });
     });
   }
@@ -84,7 +106,7 @@
         const url = new URL(link.href);
         url.searchParams.set('autoPlay', 'true');
         player.dialog.dataset.shape = link.dataset.video;
-        player.open(link.textContent, link.href, url);
+        player.open(link.textContent, link.href, url, onLoad);
       })
     );
   }
