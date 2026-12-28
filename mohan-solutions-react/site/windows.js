@@ -36,39 +36,67 @@
     const loading = dialog.querySelector('.loading');
     return {
       dialog,
-      clear: () => body.querySelector('iframe')?.remove(),
-      // whenReady(frame, done) calls done once the frame has something to show.
-      open(title, href, src, whenReady) {
+      clear: () => body.querySelector('iframe, video')?.remove(),
+      // fill(body, done) adds the content, and calls done once it has something to show.
+      open(title, href, fill) {
         if (dialog.open) return;
         dialog.querySelector('h2').textContent = title;
         loading.querySelector('a').href = href;
-        if (!body.querySelector('iframe')) {
-          const frame = document.createElement('iframe');
-          frame.title = title;
-          frame.allow = 'autoplay; fullscreen';
-          frame.src = src;
-          loading.hidden = false;
-          whenReady(frame, () => {
-            if (frame.isConnected) loading.hidden = true;
-          });
-          body.append(frame);
-        }
         pageKey = window.navigation?.currentEntry?.key;
         history.pushState({ window: true }, '');
         dialog.showModal();
+        if (body.querySelector('iframe, video')) return;
+        loading.hidden = false;
+        fill(body, (content) => {
+          if (content.isConnected) loading.hidden = true;
+        });
       },
     };
   };
 
-  const onLoad = (frame, done) => frame.addEventListener('load', done);
+  const addFrame = (body, title, src) => {
+    const frame = document.createElement('iframe');
+    frame.title = title;
+    frame.allow = 'autoplay; fullscreen';
+    frame.src = src;
+    body.append(frame);
+    return frame;
+  };
+
+  // Safari only plays sound if play() runs in this page during the tap, so a player in a frame
+  // needs a second tap. Where the browser can play Wistia's stream itself, use a plain video.
+  // Anywhere else, or if the stream fails, use Wistia's own player.
+  const addVideo = (body, title, src, done) => {
+    const useFrame = () => {
+      const frame = addFrame(body, title, src);
+      frame.addEventListener('load', () => done(frame));
+    };
+    const video = document.createElement('video');
+    if (!video.canPlayType('application/vnd.apple.mpegurl')) return useFrame();
+    const id = src.pathname.split('/').pop();
+    video.controls = true;
+    video.playsInline = true;
+    video.setAttribute('aria-label', title);
+    video.addEventListener('playing', () => done(video));
+    video.addEventListener('error', () => {
+      if (!video.isConnected) return;
+      video.remove();
+      useFrame();
+    });
+    video.src = `https://fast.wistia.com/embed/medias/${id}.m3u8`;
+    body.append(video);
+    // If the browser still refuses, show the video's own play button.
+    video.play().catch((e) => e.name === 'NotAllowedError' && done(video));
+  };
 
   // Calendly's page loads empty and draws the calendar seconds later, then sends this message.
   // If the message never comes, show whatever is there.
-  const onCalendar = (frame, done) => {
+  const addCalendar = (body, title, src, done) => {
+    const frame = addFrame(body, title, src);
     window.addEventListener('message', (e) => {
-      if (e.source === frame.contentWindow && e.data?.event === 'calendly.event_type_viewed') done();
+      if (e.source === frame.contentWindow && e.data?.event === 'calendly.event_type_viewed') done(frame);
     });
-    frame.addEventListener('load', () => setTimeout(done, 15000), { once: true });
+    frame.addEventListener('load', () => setTimeout(() => done(frame), 15000), { once: true });
   };
 
   const bookings = document.querySelectorAll('a[href^="https://calendly.com/"]');
@@ -89,7 +117,9 @@
         url.searchParams.set('embed_domain', location.hostname);
         url.searchParams.set('embed_type', 'Inline');
         url.searchParams.set('primary_color', '000070');
-        booking.open('Book a call', link.href, url, onCalendar);
+        booking.open('Book a call', link.href, (body, done) =>
+          addCalendar(body, 'Book a call', url, done)
+        );
       });
     });
   }
@@ -97,7 +127,7 @@
   const videos = document.querySelectorAll('a[data-video]');
   if (videos.length) {
     const player = createWindow('player', 'player-title');
-    // Removing the frame stops the sound and lets the next video load.
+    // Removing the video stops the sound and lets the next video load.
     player.dialog.addEventListener('close', player.clear);
     videos.forEach((link) =>
       link.addEventListener('click', (e) => {
@@ -106,7 +136,9 @@
         const url = new URL(link.href);
         url.searchParams.set('autoPlay', 'true');
         player.dialog.dataset.shape = link.dataset.video;
-        player.open(link.textContent, link.href, url, onLoad);
+        player.open(link.textContent, link.href, (body, done) =>
+          addVideo(body, link.textContent, url, done)
+        );
       })
     );
   }

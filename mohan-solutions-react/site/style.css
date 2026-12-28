@@ -99,7 +99,7 @@ footer a { display: inline-block; padding-block: .1875rem; margin-right: 1rem; }
 .loading p { margin: 0; }
 .loading p:last-child { font-size: 1rem; }
 .spinner { width: 2.5rem; height: 2.5rem; margin-bottom: 1rem; border: 3px solid rgb(0 0 112 / .2); border-top-color: var(--navy); border-radius: 50%; }
-.window-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.window-body :is(iframe, video) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .booking { width: min(62rem, calc(100vw - 3rem)); height: min(47rem, calc(100dvh - 3rem)); }
 .player .window-body { flex: none; background: #000; color: #fff; }
 .player .loading { background: #000; }
