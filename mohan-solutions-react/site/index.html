@@ -17,11 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@mohan_s94">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11131a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icons/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
 <script src="/windows.js" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script type="application/ld+json">
@@ -31,6 +33,12 @@
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="letterhead">
+<fieldset class="appearance">
+<legend>Appearance</legend>
+<label><input type="radio" name="appearance" value="auto" autocomplete="off" checked><span>Auto</span></label>
+<label><input type="radio" name="appearance" value="light" autocomplete="off"><span>Light</span></label>
+<label><input type="radio" name="appearance" value="dark" autocomplete="off"><span>Dark</span></label>
+</fieldset>
 <h1 class="name"><span>M</span>ohan <span>S</span>ohanuzzaman</h1>
 <p>AI Adoption, Business Building and Consultancy</p>
 </header>

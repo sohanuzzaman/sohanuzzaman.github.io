@@ -74,6 +74,12 @@
   const bookings = document.querySelectorAll('a[href^="https://calendly.com/"]');
   if (bookings.length) {
     const booking = createWindow('booking', 'booking-title');
+    // Matches the colours in style.css. The attribute comes from theme.js.
+    const isDark = () => {
+      const { appearance } = document.documentElement.dataset;
+      return appearance === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : appearance === 'dark';
+    };
+    let drawnDark;
     const warm = () => {
       const hint = document.createElement('link');
       hint.rel = 'preconnect';
@@ -86,12 +92,20 @@
         if (!plainClick(e)) return;
         e.preventDefault();
         const url = new URL(link.href);
+        const dark = isDark();
+        // A calendar kept from an earlier opening has the colours of that time.
+        if (dark !== drawnDark) booking.clear();
+        drawnDark = dark;
+        if (dark) {
+          url.searchParams.set('background_color', '11131a');
+          url.searchParams.set('text_color', 'e4e2dc');
+        }
         // Calendly puts its details beside the calendar only in a wide window. In a narrower one
         // they would push the calendar out of view, so leave them out. Matches .booking in style.css.
         if (!matchMedia('(min-width: 71.5rem)').matches) url.searchParams.set('hide_event_type_details', '1');
         url.searchParams.set('embed_domain', location.hostname);
         url.searchParams.set('embed_type', 'Inline');
-        url.searchParams.set('primary_color', '000070');
+        url.searchParams.set('primary_color', dark ? '6f88ff' : '000070');
         booking.open('Book a call', link.href, url, onCalendar);
       });
     });
