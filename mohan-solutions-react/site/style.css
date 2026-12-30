@@ -142,19 +142,19 @@ html:has(.window[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .about img { max-width: 13rem; }
 }
 
-/* Paper: A4, with the section headings set in the left margin */
-@page {
-  size: A4;
-  margin: 17mm 20mm 20mm;
-  @bottom-left { content: "Mohan Sohanuzzaman"; font: 8.5pt "STIX Two Text", "Times New Roman", serif; color: #505050; }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8.5pt "STIX Two Text", "Times New Roman", serif; color: #505050; }
-}
+/* Paper: A4, with the section headings set in the left margin.
+   The page margin is 0 and the body carries the margins instead, repeated on every sheet,
+   because the browser's "Margins: None" setting removes any margin set on @page.
+   A margin chosen in the print dialog narrows the page, so --added works it out and it is taken off ours. */
+@page { size: A4; margin: 0; }
 
 @media print {
   /* Everything below is sized in rem, so this sets the scale of the whole page. */
-  html { font-size: 10.25pt; --label: 36mm; --gap: 7mm; }
+  html { font-size: 10.25pt; --label: 36mm; --gap: 7mm; --added: max(0mm, (210mm - 100vw) / 2); --side: max(0mm, 20mm - var(--added)); }
   html:has(.window[open]) { overflow: visible; }
-  body { max-width: none; padding: 0; font-size: 1rem; line-height: 1.45; }
+  body { max-width: none; padding: max(0mm, 17mm - var(--added)) var(--side) max(10mm, 20mm - var(--added)); -webkit-box-decoration-break: clone; box-decoration-break: clone; font-size: 1rem; line-height: 1.45; }
+  /* A fixed element prints at the foot of every sheet. */
+  body::after { content: "Mohan Sohanuzzaman"; position: fixed; left: var(--side); bottom: max(0mm, 10mm - var(--added)); color: var(--ink-soft); font-size: .85rem; }
   p, li { orphans: 3; widows: 3; }
   p, ul, ol, table { margin-bottom: .6em; }
   a, a:visited { color: inherit; text-decoration: none; }
