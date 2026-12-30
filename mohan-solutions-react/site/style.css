@@ -88,7 +88,10 @@ td { font-weight: 700; }
 
 footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ink); font-size: 1rem; }
 footer p { margin-bottom: .5rem; text-wrap: wrap; }
-footer a { display: inline-block; padding-block: .1875rem; margin-right: 1rem; }
+footer a, footer button { display: inline-block; padding-block: .1875rem; margin-right: 1rem; }
+footer button { padding-inline: 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; cursor: pointer; }
+footer button:hover { text-decoration-thickness: 2px; }
+.on-paper { display: none; }
 
 /* Windows over the page: booking and video */
 .window { max-width: none; max-height: none; padding: 0; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); overflow: hidden; }
@@ -139,10 +142,70 @@ html:has(.window[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .about img { max-width: 13rem; }
 }
 
+/* Paper: A4, with the section headings set in the left margin */
+@page {
+  size: A4;
+  margin: 17mm 20mm 20mm;
+  @bottom-left { content: "Mohan Sohanuzzaman"; font: 8.5pt "STIX Two Text", "Times New Roman", serif; color: #505050; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8.5pt "STIX Two Text", "Times New Roman", serif; color: #505050; }
+}
+
 @media print {
-  body { max-width: none; padding: 0; font-size: 12pt; }
-  .index, .skip, footer p:first-child { display: none; }
-  .button, .button:visited { background: none; color: var(--ink); padding: 0; }
-  .button::after { content: ": " attr(href); font-weight: 400; }
-  h2 { break-after: avoid; }
+  /* Everything below is sized in rem, so this sets the scale of the whole page. */
+  html { font-size: 10.25pt; --label: 36mm; --gap: 7mm; }
+  html:has(.window[open]) { overflow: visible; }
+  body { max-width: none; padding: 0; font-size: 1rem; line-height: 1.45; }
+  p, li { orphans: 3; widows: 3; }
+  p, ul, ol, table { margin-bottom: .6em; }
+  a, a:visited { color: inherit; text-decoration: none; }
+  a[data-paper]::after { content: ": " attr(data-paper); }
+
+  .window, .skip, .index, .on-screen, footer p:first-child { display: none !important; }
+  p.on-paper { display: block; }
+  span.on-paper { display: inline; }
+
+  .letterhead { padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .letterhead .name { font-size: 2rem; }
+  .letterhead .on-paper { margin-top: .25rem; color: var(--ink-soft); font-size: .9rem; }
+  .statement { margin: 2rem 0 .9rem; font-size: 1.8rem; line-height: 1.3; }
+  .statement + p { margin-bottom: 2rem; font-size: 1.05rem; }
+
+  h1, h2 { break-after: avoid; }
+  section { position: relative; margin-top: 1.1rem; padding: .7rem 0 0 calc(var(--label) + var(--gap)); border-top: .5pt solid var(--rule); break-inside: avoid; }
+  section h2 { position: absolute; left: 0; width: var(--label); margin: 0; font-size: 1.1rem; line-height: 1.32; }
+  section > :last-child { margin-bottom: 0; }
+  ol, ul { padding-left: 1.25rem; }
+  li, ol li { margin-bottom: .35em; }
+
+  table { margin-top: 0; }
+  th, td { padding: .3rem 0; border-width: 0 0 .5pt; }
+  td { text-align: right; }
+
+  .about { grid-template-columns: 30mm 1fr; gap: 6mm; margin-top: .25rem; }
+
+  .book { position: relative; display: block; min-height: 24mm; margin: 1rem 0 0; padding: .5mm 0 0 30mm; break-inside: avoid; }
+  .book img { display: block; position: absolute; left: 0; top: 0; width: 24mm; height: 24mm; }
+  .book .button, .book .button:visited { display: block; padding: 0; background: none; color: var(--navy); font-size: 1.1rem; }
+  .book span { display: block; }
+
+  /* The letter fits on one page, with the booking details beside the signature */
+  .letter { position: relative; padding-bottom: 14mm; font-size: .97rem; line-height: 1.4; }
+  .letter h1 { float: left; margin: 0; }
+  .letter .date { margin: 0 0 1.1rem; text-align: right; line-height: 2.1875rem; }
+  .letter > p { clear: left; }
+  .letter > .date { clear: none; }
+  .letter section { margin-top: .75rem; padding-top: .5rem; }
+  .letter section + p { margin-top: 1rem; }
+  .signature { margin: 1rem 0 0; break-before: avoid; }
+  .letter .book { position: absolute; right: 0; bottom: 0; width: 80mm; min-height: 20mm; margin: 0; padding: 0 0 0 25mm; }
+  .letter + footer { display: none; }
+  .letter .book img { width: 20mm; height: 20mm; }
+
+  .terms { columns: 2; column-gap: 9mm; font-size: .95rem; }
+  .terms h1, .terms h1 + p { column-span: all; }
+  .terms h2 { margin: 1rem 0 .2rem; font-size: 1.05rem; }
+  .terms h1 + p { margin-bottom: 1.25rem; }
+  .terms h1 + p + h2 { margin-top: 0; }
+
+  footer { margin-top: 1.5rem; padding-top: .6rem; border-top-width: .5pt; font-size: .85rem; color: var(--ink-soft); }
 }
